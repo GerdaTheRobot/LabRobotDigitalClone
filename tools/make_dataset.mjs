@@ -1,7 +1,7 @@
-// Render a labelled dataset. node tools/make_dataset.mjs <outDir> <split> <count> <firstSeed> [--fixed] [--unseen] [--workers 3]
+// Render a labelled dataset. node tools/make_dataset.mjs <outDir> <split> <count> <firstSeed> [--fixed] [--unseen] [--kinds a,b] [--workers 3]
 import fs from 'node:fs'; import path from 'node:path'; import { openRenderer } from './browser.mjs';
 const [out, split, count, first] = process.argv.slice(2), flag = (f) => process.argv.includes(f), W = +(process.argv[process.argv.indexOf('--workers') + 1]) || 3, N = +count, S = +first;
-const opt = { look: !flag('--fixed'), camera: !flag('--fixed'), ...(flag('--unseen') ? { kinds: ['scissors', 'pen', 'tape', 'glove', 'phone'] } : {}) };
+const opt = { look: !flag('--fixed'), camera: !flag('--fixed'), ...(flag('--unseen') ? { kinds: ['scissors', 'pen', 'tape', 'glove', 'phone'] } : {}), ...(flag('--kinds') ? { kinds: process.argv[process.argv.indexOf('--kinds') + 1].split(',') } : {}) };
 for (const d of ['images', 'labels', 'crops']) fs.mkdirSync(path.join(out, d, split), { recursive: true });
 const rows = []; let next = 0; const t0 = Date.now();
 await Promise.all(Array.from({ length: Math.min(W, N) }, async () => {

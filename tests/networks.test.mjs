@@ -1,9 +1,8 @@
 // The trained networks must give the same answers in the browser worker as in Python onnxruntime.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { openRenderer } from '../tools/browser.mjs';
-const dir = new URL('./fixtures/', import.meta.url), file = new URL('reference.json', dir), ref = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : null;
+const dir = new URL('./fixtures/', import.meta.url), ref = JSON.parse(fs.readFileSync(new URL('reference.json', dir)));
 const src = (f) => 'data:image/png;base64,' + fs.readFileSync(new URL(f, dir)).toString('base64');
-// Skipped only until the first trained models and their reference outputs are committed.
-test('browser networks match Python onnxruntime', { skip: ref ? false : 'no trained models yet: run tools/make_reference.py' }, async () => {
+test('browser networks match Python onnxruntime', async () => {
   const { page, close } = await openRenderer();
   try {
     const got = await page.evaluate(async ([det, st]) => {
