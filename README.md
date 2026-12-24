@@ -41,19 +41,41 @@ pip install torch torchvision ultralytics onnx onnxruntime onnxslim
 ```
 
 ```bash
-python tools/train_detector.py --data dataset --weights yolo11n.pt
+python tools/train_detector.py --data dataset --weights yolo11n.pt --epochs 16
+```
+
+That is about two hours on four CPU cores. Copy `runs/main/weights/best.onnx` to `web/models/detector.onnx`.
+
+```bash
+python tools/train_state.py --data dataset --epochs 24 --out web/models/state.onnx
+```
+
+Calibration trials set the thresholds. They use other seeds than the final trials:
+
+```bash
+node tools/eval_runs.mjs reports/calib_a.json 10 10000
 ```
 
 ```bash
-python tools/train_state.py --data dataset --out web/models/state.onnx
+node tools/eval_runs.mjs reports/calib_b.json 10 30000 --thresholds web/models/thresholds.json
+```
+
+Final trials, then the simple-rule comparison and the results file:
+
+```bash
+node tools/eval_runs.mjs reports/trials.json 20 20000 --thresholds web/models/thresholds.json
 ```
 
 ```bash
-node tools/eval_runs.mjs trials.json 20 20000 --thresholds web/models/thresholds.json
+node tools/baselines.mjs reports/trials.json reports/baseline.json reports/calib_a.json reports/calib_b.json
 ```
 
 ```bash
 node tools/record_demos.mjs web/media
+```
+
+```bash
+node tools/build_results.mjs
 ```
 
 Everything is seeded. Chromium with software WebGL is enough; no GPU is needed.
