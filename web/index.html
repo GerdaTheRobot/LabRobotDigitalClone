@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EVO 75 digital twin</title>
+<meta name="claude:search" content="Interactive 3D digital twin of a Tecan Freedom EVO 75 liquid-handling robot. Run pipetting protocols, inject faults such as a lost tip, evaporation or a wrong liquid, and watch a neural network trained only on simulated images catch them. Also shows the synthetic dataset, test results and recorded runs. A robot simulator and computer-vision demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#twin">EVO 75 digital twin</a>
+  <nav class="scroll" aria-label="Sections"><a href="#twin">Twin</a><a href="#runs">Recorded runs</a><a href="#results">Results</a><a href="#data">Training data</a><a href="#method">Method</a></nav>
+</header>
+
+<main id="view-twin" class="view">
+  <section class="stage">
+    <div class="port" id="port">
+      <canvas id="gl" aria-label="3D view of the robot worktable. Drag to orbit, scroll to zoom."></canvas>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+      <div class="cams" id="cams" role="group" aria-label="Camera"></div>
+      <div class="alarm" id="alarm" role="status" hidden></div>
+      <div class="loading" id="loading">Building the worktable</div>
+    </div>
+    <div class="transport">
+      <button id="play" class="go">Run protocol</button>
+      <button id="restart">Restart</button>
+      <label>Speed <select id="speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option><option value="8">8x</option></select></label>
+      <label class="check"><input type="checkbox" id="showGeo"> True boxes</label>
+      <label class="check"><input type="checkbox" id="showDet"> Detector boxes</label>
+      <span class="clock" id="clock"></span>
+    </div>
+    <ol class="steps" id="steps" aria-label="Protocol steps"></ol>
+  </section>
+
+  <aside class="setup">
+    <label for="protocol">Protocol</label><select id="protocol"></select>
+    <div id="recipe" class="recipe" hidden><span>Liquids</span><select id="liqA" aria-label="Liquid in Vial1"></select><select id="liqB" aria-label="Liquid in Vial2"></select><select id="liqC" aria-label="Liquid in Vial3"></select></div>
+    <p class="written" id="written"></p>
+    <div id="gwl" hidden><label for="gwlText">Worklist (.gwl)</label><textarea id="gwlText" rows="8" spellcheck="false"></textarea><button id="gwlLoad">Load worklist</button><p id="gwlMsg" class="note" role="status"></p></div>
+    <label for="fault">Injected fault</label><select id="fault"></select>
+    <label for="policy">When the camera finds a discrepancy</label>
+    <select id="policy"><option value="stop">Stop the robot</option><option value="advise">Only advise, keep running</option></select>
+    <label for="collision">When the arm hits something</label>
+    <select id="collision"><option value="halt">Axis stops</option><option value="blind">Robot carries on blindly</option></select>
+    <p class="note" id="visionState" role="status">Vision model is loading</p>
+  </aside>
+
+  <section class="three" aria-labelledby="threeH">
+    <h2 id="threeH">Three accounts of the same run</h2>
+    <div class="scroll"><table id="ledger"><thead><tr><th class="name">Vessel</th><th>Robot believes</th><th>Really there</th><th>Camera reads</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">The robot counts from its script and never looks. The camera reading is refreshed at each checkpoint.</p>
+  </section>
+  <section class="checks" aria-labelledby="checksH">
+    <h2 id="checksH">Requirement checks</h2>
+    <div id="matrix"></div>
+  </section>
+  <section class="logs" aria-labelledby="logH">
+    <h2 id="logH">Run log</h2>
+    <div class="legend"><span class="k ctl">Controller report</span><span class="k tru">Physical event, unknown to the robot</span><span class="k cam">Camera decision</span></div>
+    <ol id="log" tabindex="0" aria-label="Run log"></ol>
+  </section>
+</main>
+<main id="view-runs" class="view" hidden></main>
+<main id="view-results" class="view" hidden></main>
+<main id="view-data" class="view" hidden></main>
+<main id="view-method" class="view" hidden></main>
+<script type="module" src="js/ui/app.js"></script>
+</body>
+</html>
