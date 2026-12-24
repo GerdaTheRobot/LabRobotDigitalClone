@@ -164,7 +164,7 @@ To do:
 - [ ] 8. Zero-shot test on the Isaac Sim frames. Done: per-class recall and annotated images saved. Needs: 4.
 - [ ] 9. Parity passed with throwaway epoch-1 detector weights (every box within 1 px and 0.02; about 0.4 s per image while training ran). REPEAT with final weights: `tools/make_reference.py --data ds`, then `node --test tests/networks.test.mjs`. `web/models/detector.onnx` is an early smoke model, listed in `.git/info/exclude`: remove that line when the final one is exported.
 - [ ] 10. (`tests/networks.test.mjs` is written but SKIPS itself, never yet run for real, until `tests/fixtures/reference.json` exists; remove the skip then) Add a test for step 9. Done: passes under `npm test`. Needs: 9.
-- [ ] 11. Smoke-test `eval_runs.mjs` with one trial per arm. Done: seven modes run without errors. Needs: 9.
+- [x] 11. Smoke test of `eval_runs.mjs` (seed 90000, epoch-1 detector): all seven modes ran, 7/7 faults flagged, 5/7 clean runs cleared (2 false foreign-object alarms), about 5 s per trial with 2 workers. Not a result, only a check of the code.
 - [ ] 12. Calibration trials (first seed 10000). Done: thresholds chosen from these only, written to `web/models/thresholds.json`, frozen and committed. Needs: 11.
 - [ ] 13. Final trials: 20 clean and 20 fault runs for each of seven modes (first seed 20000). Done: raw JSON saved; exact 95% intervals and latency computed; no threshold changed afterwards. Needs: 12.
 - [ ] 14. Examine every miss and false alarm. Done: cause of each recorded. If a fix is needed, make it, recalibrate, and rerun 13 on new seeds. Needs: 13.
@@ -174,9 +174,9 @@ To do:
 - [x] 18. Produce labelled dataset sample images in `web/media/data`. Done: about 12 images, boxes checked by eye. Needs: dataset.
 - [ ] 19. (written: `tools/build_results.mjs`, reads `reports/*.json`; exact interval checked for 18/20; not yet run on real reports, needs `reports/notes.json` for prose and videos) Write a tool that builds `web/data/results.json` from saved reports only, matching the fields in `pages.js`. Done: no hand-typed metric. Needs: 2 to 8, 13, 14, 17, 18.
 - [ ] 20. Check Runs, Results, Data and Method pages. Done: all render, numbers equal the source reports. Needs: 19.
-- [ ] 21. Live check of the Twin page with models. Done: nominal mix finishes with all checks matching; tip loss, evaporation, wrong liquid, cap and pen are each flagged. Needs: 12.
-- [ ] 22. Test page controls: every protocol and fault preset loads, custom recipe, valid and invalid `.gwl`, both policies, camera buttons, both box overlays, restart mid-run. Done: an automated browser test passes. Needs: 21.
-- [ ] 23. Test phone width, 720 px pane, dark mode, keyboard focus, no-WebGL message. Done: no horizontal overflow; screenshots viewed. Needs: 20.
+- [ ] 21. `tests/page.test.mjs` passes with the epoch-1 detector: nominal mix all match; tip loss, evaporation, wrong liquid, cap and phone flagged. REPEAT with final detector and thresholds; pen not yet covered.
+- [ ] 22. Covered by `tests/page.test.mjs` (all presets step, recipe, valid and invalid worklist, cameras, box overlays, restart); passed with the epoch-1 detector. REPEAT with final models. The test needs `web/models/detector.onnx`, not committed until step 4.
+- [ ] 23. Overflow test at 390 px and 720 px dark passes, but result pages were still empty: REPEAT after step 19. Still to do: keyboard focus, no-WebGL message, look at screenshots.
 - [ ] 24. Write `docs/CHECKLIST.md` for the user. Done: matches reality, open items marked open. Needs: 20.
 - [ ] 25. Update README with the exact training settings and commands used. Done: commands match the runs. Needs: 13.
 - [ ] 26. Run the full test suite. Done: all pass. Needs: 22.
