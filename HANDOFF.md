@@ -72,7 +72,7 @@ One deterministic JavaScript core runs in the page, Node tests, dataset renderer
 
 ## 4. What works and how it was verified
 
-Latest full `npm test`: 62 of 62 pass with the final models (includes `networks` and `page`). Earlier breakdown:
+Latest full `npm test`: 66 of 66 pass with the final models (includes `networks` and `page`). Earlier breakdown:
 - `tests/core` + `protocols` + `faults`: 34 pass. Volume conservation to 1e-6 relative, mixing ratios, 1:2 dilution series, chute count equals tips used, every vessel reachable without contact, all nine fault types, determinism, frame-rate insensitivity.
 - `tests/labels`: 3 pass. 141 boxes, mean IoU 0.960 with the ID render, 97.9% within IoU 0.8 or 2 px.
 - `tests/vision`: 14 pass. Rule layer with a perfect "oracle" detector: no flags on 4 nominal protocols, 8 fault types caught. This does NOT test the neural networks.
@@ -168,16 +168,16 @@ To do:
 - [x] 14. No misses or false alarms to examine. Thinnest margin: an attached tip scored 0.158 against a threshold of 0.15 (587 checks). Fault sizes are large (shift 9 to 15 mm, source at least 2 mL short); smaller faults are not scored and are listed as a limit.
 - [x] 15. `tools/baselines.mjs`, `reports/baseline.json`: fixed colour rule 18/20 caught, 19/20 cleared; elapsed-time rule 0/20 evaporations caught, 20/20 cleared.
 - [x] 16. Recorder smoke-tested on `tip_loss` and part of the nominal run: frames viewed; layout, framing (arm now visible) and stale-reading label fixed; red "True" cells suppressed while the pump is moving (`sim.pumping`).
-- [ ] 17. Render all eight demo videos to `web/media`. Done: all play, posters exist, each outcome matches its title. Needs: 16.
+- [x] 17. All eight videos in `web/media`, sampled frames viewed; outcomes match the captions in `reports/notes.json`.
 - [x] 18. Produce labelled dataset sample images in `web/media/data`. Done: about 12 images, boxes checked by eye. Needs: dataset.
-- [ ] 19. (`reports/notes.json` written except `videos` and `checklist`. Tool: `tools/build_results.mjs`, reads `reports/*.json`; exact interval checked for 18/20; not yet run on real reports, needs `reports/notes.json` for prose and videos) Write a tool that builds `web/data/results.json` from saved reports only, matching the fields in `pages.js`. Done: no hand-typed metric. Needs: 2 to 8, 13, 14, 17, 18.
-- [ ] 20. Check Runs, Results, Data and Method pages. Done: all render, numbers equal the source reports. Needs: 19.
-- [ ] 21. `tests/page.test.mjs` passes with the epoch-1 detector: nominal mix all match; tip loss, evaporation, wrong liquid, cap and phone flagged. REPEAT with final detector and thresholds; pen not yet covered.
-- [ ] 22. Covered by `tests/page.test.mjs` (all presets step, recipe, valid and invalid worklist, cameras, box overlays, restart); passed with the epoch-1 detector. REPEAT with final models. The test needs `web/models/detector.onnx`, not committed until step 4.
+- [x] 19. `tools/build_results.mjs` builds `web/data/results.json` from `reports/` and `docs/CHECKLIST.md`.
+- [x] 20. Pages viewed; a test compares the headline with the saved results and checks that every image and video exists.
+- [x] 21. `tests/page.test.mjs` passes with final models and thresholds.
+- [x] 22. Passed with final models.
 - [x] 23. Overflow, keyboard focus, no-WebGL and no-WebAssembly are covered by `tests/page.test.mjs`. Results and Method pages viewed light at 1200 px and dark at 390 px: good.
 - [x] 24. `docs/CHECKLIST.md`; the Method page shows the same file through `build_results.mjs`.
 - [x] 25. README lists the commands and settings used.
-- [ ] 26. Run the full test suite. Done: all pass. Needs: 22.
+- [x] 26. Full suite: 66 of 66 pass (2 min 9 s, `node --test --test-concurrency=3 tests/*.test.mjs`).
 - [ ] 27. First private version created: slug `d07d631b-4396-4028-8f7c-54d1f0907423`, https://claude.ai/artifact/SkDt8U7vKdD5WUL6aiqBKx. In the viewer check the twin, WebGL and Rapier (WebAssembly) work. LIMIT: `.onnx` files are served as downloads: not to public-link visitors, so live camera checks are off for them; the page says so. Not disguised as another type on purpose. STILL TO DO: add videos, posters, final results.json, app.js, pages.js. Files left out: `render.html`, unused Isaac frames.
 - [ ] 28. Verify the published files as far as tools allow. Done: file list complete; any part not checkable from here is reported to the user. Needs: 27.
 - [ ] 29. Push the branch (works; push after every commit). Done: remote has the last commit. Needs: 26.

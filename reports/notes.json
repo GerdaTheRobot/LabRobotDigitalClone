@@ -37,17 +37,17 @@
   {
    "file": "cap_collision",
    "title": "Tube cap left on",
-   "text": "CAP"
+   "text": "The camera sees the cap at the loading check but only advises here. The robot carries on, and the collision engine stops it when the tip hits the cap."
   },
   {
    "file": "dilution",
    "title": "Serial dilution",
-   "text": "DIL"
+   "text": "Vial1 is diluted 1:2 from well to well across the plate. The cameras check the vials, not the wells: well colours shown here come from the simulation."
   },
   {
    "file": "matrix",
    "title": "Colour-mixing matrix",
-   "text": "MAT"
+   "text": "Cyan, magenta and yellow are combined in different amounts, and each well takes the shade the amounts predict. The wells are not read by the cameras."
   }
  ],
  "requirements": [
@@ -100,6 +100,7 @@
   "Real cameras must be mounted and calibrated so that the expected position of each object is known",
   "Colourless liquids are hard to read: average fill error is about 12% of vessel height, against 1.5% for coloured ones. Plain ethanol needs a tracer dye, a backlight or a level sensor",
   "Loose tips and spills are detected poorly (average precision 0.18 and 0.35). A lost tip is caught by its absence from the channel, not by finding it on the table",
+  "Only vials and tubes are read for colour and level. Wells in the plates are too small for these cameras",
   "Objects of a kind never seen in training are usually noticed but not outlined well: 46 of 50 pairs of scissors were found, only 9 with an accurate box",
   "Small faults were not scored: a shift under 7 mm, a slightly wrong colour, or a volume close to the edge of its range may pass or be flagged wrongly",
   "Labware beyond the supplied layout, multi-channel heads and grippers are not modelled",
