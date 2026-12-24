@@ -178,8 +178,8 @@ To do:
 - [x] 24. `docs/CHECKLIST.md`; the Method page shows the same file through `build_results.mjs`.
 - [x] 25. README lists the commands and settings used.
 - [x] 26. Full suite: 66 of 66 pass (2 min 9 s, `node --test --test-concurrency=3 tests/*.test.mjs`).
-- [ ] 27. First private version created: slug `d07d631b-4396-4028-8f7c-54d1f0907423`, https://claude.ai/artifact/SkDt8U7vKdD5WUL6aiqBKx. In the viewer check the twin, WebGL and Rapier (WebAssembly) work. LIMIT: `.onnx` files are served as downloads: not to public-link visitors, so live camera checks are off for them; the page says so. Not disguised as another type on purpose. STILL TO DO: add videos, posters, final results.json, app.js, pages.js. Files left out: `render.html`, unused Isaac frames.
-- [ ] 28. Verify the published files as far as tools allow. Done: file list complete; any part not checkable from here is reported to the user. Needs: 27.
+- [x] 27. Hosted page (private to the user until they share it): slug `d07d631b-4396-4028-8f7c-54d1f0907423`, version `1798143588-852b`, https://claude.ai/artifact/SkDt8U7vKdD5WUL6aiqBKx, 70 files. LIMIT: `.onnx` files are served as downloads and not given to public-link visitors, so live camera checks are off for them; the page says so. Not disguised as another type on purpose. Left out: `render.html`, unused Isaac frames.
+- [x] 28. All 70 hosted checksums equal the local files. In the viewer check the twin, physics, results and video pages work; the models were refused there (415). **UNVERIFIED**: whether live camera checks run for the signed-in owner.
 - [ ] 29. Push the branch (works; push after every commit). Done: remote has the last commit. Needs: 26.
 - [ ] 30. Final report to the user: outcomes, honest limits, artifact link, GitHub fix, AGPL note. Needs: 28, 29.
 
