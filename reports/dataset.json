@@ -1,0 +1,37 @@
+{
+ "train": 3000,
+ "val": 240,
+ "test": 300,
+ "boxes": 92507,
+ "per_class": {
+  "liquid": 21677,
+  "vial": 16051,
+  "trough": 8915,
+  "plate": 8385,
+  "tip_rack": 8306,
+  "tube_rack": 8126,
+  "conical_tube": 6937,
+  "tube_cap": 4099,
+  "waste_chute": 2899,
+  "foreign_object": 1832,
+  "channel": 1582,
+  "tip": 1383,
+  "spill": 1244,
+  "loose_tip": 1071
+ },
+ "rate": 3.7,
+ "samples": [
+  "500001.jpg",
+  "500003.jpg",
+  "500004.jpg",
+  "500006.jpg",
+  "500007.jpg",
+  "500008.jpg",
+  "500009.jpg",
+  "500010.jpg",
+  "500014.jpg",
+  "500016.jpg",
+  "500018.jpg",
+  "500022.jpg"
+ ]
+}
