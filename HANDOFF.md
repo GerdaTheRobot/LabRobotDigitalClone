@@ -163,7 +163,7 @@ To do:
 - [ ] 7. Detector ablation, fixed versus randomised rendering, equal budget. Done: both scored on `test` and on Isaac frames. Needs: 1; drop and record if CPU time makes it impractical.
 - [ ] 8. Zero-shot test on the Isaac Sim frames. Done: per-class recall and annotated images saved. Needs: 4.
 - [ ] 9. (written, not yet run: `tools/make_reference.py` then `node --test tests/networks.test.mjs`) Check the networks in the browser worker: load, detect, read state. Done: same detections as Python onnxruntime on 3 images within 1 px and 0.02 confidence; latency recorded. Needs: 2, 4.
-- [ ] 10. Add a test for step 9. Done: passes under `npm test`. Needs: 9.
+- [ ] 10. (`tests/networks.test.mjs` is written but SKIPS itself, never yet run for real, until `tests/fixtures/reference.json` exists; remove the skip then) Add a test for step 9. Done: passes under `npm test`. Needs: 9.
 - [ ] 11. Smoke-test `eval_runs.mjs` with one trial per arm. Done: seven modes run without errors. Needs: 9.
 - [ ] 12. Calibration trials (first seed 10000). Done: thresholds chosen from these only, written to `web/models/thresholds.json`, frozen and committed. Needs: 11.
 - [ ] 13. Final trials: 20 clean and 20 fault runs for each of seven modes (first seed 20000). Done: raw JSON saved; exact 95% intervals and latency computed; no threshold changed afterwards. Needs: 12.
