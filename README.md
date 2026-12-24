@@ -1,0 +1,75 @@
+# EVO 75 digital twin
+
+A browser digital twin of the Tecan Freedom EVO 75 that generates its own labelled training images, and a
+vision system, trained only on those images, that catches errors the robot cannot notice.
+
+```bash
+npm install
+npm start          # open http://127.0.0.1:8080
+```
+
+`web/` is a static site with no build step. Any static host can serve it.
+
+## What is in it
+
+| Part | Where |
+| --- | --- |
+| Simulation core: controller, physical world, liquids, collisions, faults, protocols, `.gwl` import | `web/js/core/` |
+| Rendering, domain randomisation, video recorder | `web/js/render/` |
+| Geometry labels (boxes from object dimensions and camera matrix) | `web/js/core/geometry.js` |
+| Verifier: networks in a worker, requirement rules, closed-loop trials | `web/js/vision/` |
+| Page | `web/index.html`, `web/js/ui/` |
+| Dataset, training, evaluation and video tools | `tools/` |
+| Tests | `tests/` |
+
+The controller and the world are separate on purpose. The controller works by dead reckoning from its script and
+reports success. The world is changed only by geometry, liquid surfaces, evaporation and gravity. The verifier gets
+camera images, the written specification and the controller's ledger, never the world.
+
+## Reproduce the results
+
+```bash
+npm test
+```
+
+```bash
+for s in "train 3000 100000" "val 240 500000" "test 300 600000"; do node tools/make_dataset.mjs dataset $s; done
+```
+
+```bash
+pip install torch torchvision ultralytics onnx onnxruntime onnxslim
+```
+
+```bash
+python tools/train_detector.py --data dataset --weights yolo11n.pt
+```
+
+```bash
+python tools/train_state.py --data dataset --out web/models/state.onnx
+```
+
+```bash
+node tools/eval_runs.mjs trials.json 20 20000 --thresholds web/models/thresholds.json
+```
+
+```bash
+node tools/record_demos.mjs web/media
+```
+
+Everything is seeded. Chromium with software WebGL is enough; no GPU is needed.
+
+## Adding things
+
+- **Protocol**: add a function to `web/js/core/protocols.js` with a set-up, steps and checkpoints, or load a Tecan `.gwl` worklist on the page.
+- **Fault**: add a case to `applySetupFault` in `web/js/core/sim.js` and an entry in `web/js/core/faults.js`.
+- **Labware**: add its dimensions to `vessels.js` or `layout.js`. Collision and labels follow from the same numbers.
+
+## Limits
+
+See the Method page and `docs/CHECKLIST.md`. The main one: no footage of the physical robot has been tested yet.
+
+## Licences
+
+Bundled in `web/vendor`: three.js (MIT), Rapier (Apache-2.0), ONNX Runtime Web (MIT). The detector is fine-tuned from
+Ultralytics YOLO11n, which is AGPL-3.0. Check that licence before any closed-source or commercial use.
+Tecan and Freedom EVO are trademarks of Tecan Group. This project is not affiliated with Tecan.
