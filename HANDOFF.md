@@ -169,7 +169,7 @@ To do:
 - [ ] 13. Final trials: 20 clean and 20 fault runs for each of seven modes (first seed 20000). Done: raw JSON saved; exact 95% intervals and latency computed; no threshold changed afterwards. Needs: 12.
 - [ ] 14. Examine every miss and false alarm. Done: cause of each recorded. If a fix is needed, make it, recalibrate, and rerun 13 on new seeds. Needs: 13.
 - [ ] 15. Baseline comparison from the proposal: fixed colour rule and elapsed-time rule on the same trials. Done: scored beside the learned verifier, or recorded here as omitted. Needs: 13.
-- [ ] 16. Smoke-test the video recorder on one short demo and look at frames. Done: layout has no overlaps, detections visible. Needs: 12.
+- [x] 16. Recorder smoke-tested on `tip_loss` and part of the nominal run: frames viewed; layout, framing (arm now visible) and stale-reading label fixed; red "True" cells suppressed while the pump is moving (`sim.pumping`).
 - [ ] 17. Render all eight demo videos to `web/media`. Done: all play, posters exist, each outcome matches its title. Needs: 16.
 - [x] 18. Produce labelled dataset sample images in `web/media/data`. Done: about 12 images, boxes checked by eye. Needs: dataset.
 - [ ] 19. (written: `tools/build_results.mjs`, reads `reports/*.json`; exact interval checked for 18/20; not yet run on real reports, needs `reports/notes.json` for prose and videos) Write a tool that builds `web/data/results.json` from saved reports only, matching the fields in `pages.js`. Done: no hand-typed metric. Needs: 2 to 8, 13, 14, 17, 18.

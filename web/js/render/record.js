@@ -12,7 +12,7 @@ export class Recorder {
   constructor({ view, renderCam, vision, thresholds }, { protocol, faults = [], speed = 3, stop = false, orbit = 0.25, onCollision = 'halt', watch = ['Vial1', 'Vial2', 'Vial3', 'Vial5'], title, main }) {
     Object.assign(this, { view, renderCam, vision, speed, stop, orbit, watch, title, main });
     this.p = PROTOCOLS[protocol](); this.sim = new Sim(this.p, { faults, onCollision }); this.mon = new Monitor(vision, this.p, thresholds); view.setLook({}); view.attach(this.sim);
-    this.c = document.createElement('canvas'); this.c.width = W; this.c.height = H; this.g = this.c.getContext('2d'); this.latest = {}; this.said = ['', '']; this.freeze = 0; this.show = null; this.queue = []; this.frameN = 0; this.tail = 0; this.reads = {};
+    this.c = document.createElement('canvas'); this.c.width = W; this.c.height = H; this.g = this.c.getContext('2d'); this.latest = {}; this.said = ['ready', '']; this.freeze = 0; this.show = null; this.queue = []; this.frameN = 0; this.tail = 0; this.reads = {};
     this.sim.on((e) => { if (e.type === 'ok' || e.type === 'finish') this.said = [e.msg, e.type]; if (e.truth && e.type !== 'tip_binned') this.truth = [e.msg, this.frameN]; if (e.type === 'collision') this.latest.R6 = { decision: 'discrepancy', observed: e.msg }; if (['checkpoint', 'tipcheck'].includes(e.type)) this.queue.push([e, robotView(this.sim)]); });
   }
   capture = (n) => { const s = this.renderCam(cameraFor(n, 1280, 960)), c = document.createElement('canvas'); c.width = 1280; c.height = 960; c.getContext('2d').drawImage(s, 0, 0); return c; };
@@ -30,7 +30,7 @@ export class Recorder {
   }
   text(t, x, y, w, size, weight = 400, color = '#14181b', max = 3) { const g = this.g; g.font = `${weight} ${size}px "Liberation Sans", Arial, sans-serif`; g.fillStyle = color; let line = '', n = 0; for (const q of String(t).split(' ')) { if (g.measureText(line + q).width > w && line) { g.fillText(line, x, y + n * size * 1.28); line = ''; if (++n >= max) return n; } line += q + ' '; } g.fillText(line, x, y + n * size * 1.28); return n + 1; }
   draw() {
-    const g = this.g, s = this.sim, a = Math.sin(this.frameN / 170) * this.orbit, c = CAMERAS.oblique, t = this.main?.target || [285, 40, 185], b = this.main?.pos || c.pos, d = [b[0] - t[0], b[2] - t[2]], k = this.main ? 1 : 0.92;
+    const g = this.g, s = this.sim, a = Math.sin(this.frameN / 170) * this.orbit, c = CAMERAS.oblique, t = this.main?.target || [285, 125, 150], b = this.main?.pos || c.pos, d = [b[0] - t[0], b[2] - t[2]], k = this.main ? 1 : 1.22;
     const cam = makeCamera({ pos: [t[0] + k * (d[0] * Math.cos(a) - d[1] * Math.sin(a)), t[1] + k * (b[1] - t[1]), t[2] + k * (d[0] * Math.sin(a) + d[1] * Math.cos(a))], target: t, fov: 33, w: MW, h: 560 });
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(this.renderCam(cam), 0, 0);
     // monitoring camera
@@ -44,8 +44,8 @@ export class Recorder {
     // three accounts
     y = 588; this.text(this.title, 16, y + 4, 400, 21, 700); this.text('Robot reports: ' + this.said[0], 16, y + 34, 400, 16, 400, this.said[1] === 'finish' ? '#157a43' : '#14181b', 2);
     if (this.truth) this.text('Really happened: ' + this.truth[0], 16, y + 78, 400, 16, 700, '#c8280f', 2);
-    const cx = [440, 530, 635, 740]; ['', 'Believed', 'True', 'Camera'].forEach((q, i) => this.text(q, cx[i], y, 100, 15, 700, '#555e65'));
-    this.watch.forEach((v, i) => { const yy = y + 26 + i * 25, B = s.belief.mixes.get(v), M = s.world.vessel(v).mix, R = this.reads[v], cell = (x, vol, rgb, off) => { if (rgb) { g.fillStyle = hex(rgb); g.beginPath(); g.arc(x + 7, yy - 5, 7, 0, 7); g.fill(); g.strokeStyle = '#99a2a8'; g.lineWidth = 1; g.stroke(); } this.text(vol == null ? '-' : (vol / 1000).toFixed(2) + ' mL', x + 20, yy, 90, 15, off ? 700 : 400, off ? '#c8280f' : '#14181b', 1); }; const bv = B ? volumeOf(B) : 0, tv = volumeOf(M); this.text(v, cx[0], yy, 90, 15, 700); cell(cx[1], bv, bv > 1 && colorOf(B)); cell(cx[2], tv, tv > 1 && colorOf(M), Math.abs(tv - bv) > Math.max(40, 0.04 * bv)); cell(cx[3], R?.vol, R?.rgb, R?.bad); });
-    this.text(`Run ${Math.floor(s.t / 60)}:${String(Math.floor(s.t % 60)).padStart(2, '0')}   Lab clock ${Math.floor(s.clock / 3600)} h ${String(Math.floor((s.clock % 3600) / 60)).padStart(2, '0')} min${s.warp > 1 ? '   waiting' : ''}   ${this.speed}x`, 440, 708, 400, 14, 400, '#555e65'); void THREE;
+    const cx = [440, 530, 635, 740]; ['', 'Believed', 'True', 'Camera, last check'].forEach((q, i) => this.text(q, cx[i], y, 160, 15, 700, '#555e65'));
+    this.watch.forEach((v, i) => { const yy = y + 23 + i * 23, B = s.belief.mixes.get(v), M = s.world.vessel(v).mix, R = this.reads[v], cell = (x, vol, rgb, off) => { if (rgb) { g.fillStyle = hex(rgb); g.beginPath(); g.arc(x + 7, yy - 5, 7, 0, 7); g.fill(); g.strokeStyle = '#99a2a8'; g.lineWidth = 1; g.stroke(); } this.text(vol == null ? '-' : (vol / 1000).toFixed(2) + ' mL', x + 20, yy, 90, 15, off ? 700 : 400, off ? '#c8280f' : '#14181b', 1); }; const bv = B ? volumeOf(B) : 0, tv = volumeOf(M); this.text(v, cx[0], yy, 90, 15, 700); cell(cx[1], bv, bv > 1 && colorOf(B)); cell(cx[2], tv, tv > 1 && colorOf(M), !s.pumping && Math.abs(tv - bv) > Math.max(40, 0.04 * bv)); cell(cx[3], R?.vol, R?.rgb, R?.bad); });
+    this.text(`Run ${Math.floor(s.t / 60)}:${String(Math.floor(s.t % 60)).padStart(2, '0')}   Lab clock ${Math.floor(s.clock / 3600)} h ${String(Math.floor((s.clock % 3600) / 60)).padStart(2, '0')} min${s.warp > 1 ? '   waiting' : ''}   ${this.speed}x`, 440, 709, 400, 14, 400, '#555e65'); void THREE;
   }
 }

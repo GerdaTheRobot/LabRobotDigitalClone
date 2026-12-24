@@ -236,7 +236,7 @@ export class Sim {
     const v0 = volumeOf(m), y0 = y(v0), y1 = y(v0 - vol), L = this.beliefTipLen();
     if (!(yield* this.move({ h: y0 + L })) && this.status === 'halted') return;
     const target = this.vesselUnderTool(); let got = 0; const N = vol / FLOW;
-    const hStart = this.pose.h;
+    const hStart = this.pose.h; this.pumping = true; // the ledger is only updated when the stroke ends
     for (let t = 0, done = 0; done < vol; t += this.dt) {
       const dv = Math.min(vol - done, (vol / N) * this.dt); done += dv;
       // Liquid tracking follows the ledger, not the real surface.
@@ -252,7 +252,7 @@ export class Sim {
       }
       yield;
     }
-    this.belief.tipVol += vol; addTo(this.belief.tipMix, takeFrom(m, vol));
+    this.pumping = false; this.belief.tipVol += vol; addTo(this.belief.tipMix, takeFrom(m, vol));
     if (vol - got > Math.max(2, vol * 0.03)) this.emit('short_aspirate', `Aspirated ${Math.round(got)} of ${vol} uL from ${vessel}, the rest was air`, { truth: true, vessel, got, vol });
     if (!quiet) this.ok(`Aspirate ${vol} uL from ${vessel}`);
     if (quiet) return;
@@ -298,7 +298,7 @@ export class Sim {
       if (!(yield* this.move({ h: Math.min(p.floor + lvl + 4, p.top - 1.5) + L })) && this.status === 'halted') return;
     }
     const total = this.belief.tipVol, N = vol / FLOW;
-    let done = 0;
+    let done = 0; this.pumping = true;
     while (done < vol - 1e-9) {
       const dv = Math.min(vol - done, (vol / N) * this.dt), left = total - done; done += dv;
       if (this.tip && volumeOf(this.tip.mix) > 0) {
@@ -307,7 +307,7 @@ export class Sim {
       }
       yield;
     }
-    this.belief.tipVol = Math.max(0, total - vol); addTo(m, takeFrom(this.belief.tipMix, vol));
+    this.pumping = false; this.belief.tipVol = Math.max(0, total - vol); addTo(m, takeFrom(this.belief.tipMix, vol));
     if (this.tip && this.belief.tipVol < 1e-6) this.tip.air = 0;
     if (quiet) return;
     this.ok(`Dispense ${vol} uL into ${vessel}`);
