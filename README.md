@@ -8,7 +8,8 @@ npm install
 npm start          # open http://127.0.0.1:8080
 ```
 
-`web/` is a static site with no build step. Any static host can serve it.
+`web/` is a static site with no build step. Any static host can serve it. With GitHub Pages: Settings, Pages, Deploy from a
+branch, this branch, folder `/ (root)`. The root `index.html` forwards to `web/`.
 
 ## What is in it
 
