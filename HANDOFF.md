@@ -185,4 +185,4 @@ To do:
 
 Outside this session (needs the lab): validation on real EVO 75 footage; measured dimensions, speeds and evaporation rates; calibrated cameras.
 
-Public access (user asked for it): the user must act, neither can be done from the session. (a) share the artifact publicly, without live camera checks; (b) enable GitHub Pages (Pages API blocked by the proxy), branch root, expected at https://gerdatherobot.github.io/LabRobotDigitalClone/ with everything working. `.nojekyll` and root `index.html` exist for this; a local test at that sub-path passed, models included. The repository is already public.
+Public access: GitHub Pages is ON (enabled by the user, branch root): https://gerdatherobot.github.io/LabRobotDigitalClone/. Checked live in a browser: models load, a wrong liquid is flagged and stops the robot, results and all eight videos load, no failed requests. Every push to this branch redeploys the site. The claude.ai artifact stays private unless the user shares it.

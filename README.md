@@ -3,6 +3,8 @@
 A browser digital twin of the Tecan Freedom EVO 75 that generates its own labelled training images, and a
 vision system, trained only on those images, that catches errors the robot cannot notice.
 
+**Live site: https://gerdatherobot.github.io/LabRobotDigitalClone/**
+
 ```bash
 npm install
 npm start          # open http://127.0.0.1:8080
