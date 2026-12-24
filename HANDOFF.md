@@ -186,3 +186,5 @@ To do:
 Outside this session (needs the lab): validation on real EVO 75 footage; measured dimensions, speeds and evaporation rates; calibrated cameras.
 
 Public access: GitHub Pages is ON (enabled by the user, branch root): https://gerdatherobot.github.io/LabRobotDigitalClone/. Checked live in a browser: models load, a wrong liquid is flagged and stops the robot, results and all eight videos load, no failed requests. Every push to this branch redeploys the site. The claude.ai artifact stays private unless the user shares it.
+
+Licence: AGPL-3.0 (`LICENSE`), chosen by the user. Bundled library notices in `web/vendor/THIRD-PARTY-LICENSES.txt`. Source link on the Method page.

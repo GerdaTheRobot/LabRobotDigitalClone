@@ -93,8 +93,12 @@ Everything is seeded. Chromium with software WebGL is enough; no GPU is needed.
 
 See the Method page and `docs/CHECKLIST.md`. The main one: no footage of the physical robot has been tested yet.
 
-## Licences
+## Licence
 
-Bundled in `web/vendor`: three.js (MIT), Rapier (Apache-2.0), ONNX Runtime Web (MIT). The detector is fine-tuned from
-Ultralytics YOLO11n, which is AGPL-3.0. Check that licence before any closed-source or commercial use.
+GNU Affero General Public License v3.0, see `LICENSE`. The detector is fine-tuned from Ultralytics YOLO11n, which uses
+the same licence. If you distribute a changed version, or let people use one over a network, you must offer them its source code.
+
+The libraries in `web/vendor` keep their own licences: three.js (MIT), ONNX Runtime Web (MIT), Rapier (Apache-2.0). See
+`web/vendor/THIRD-PARTY-LICENSES.txt`.
+
 Tecan and Freedom EVO are trademarks of Tecan Group. This project is not affiliated with Tecan.

@@ -13,5 +13,6 @@
     "@dimforge/rapier3d-compat": "0.19.3",
     "onnxruntime-web": "1.23.2",
     "three": "0.180.0"
-  }
+  },
+  "license": "AGPL-3.0-only"
 }
