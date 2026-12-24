@@ -158,7 +158,7 @@ To do:
 - [x] 4. Detector trained: YOLO11n, 16 epochs on `ds`, about 2 h 05 min on 4 cores (load shared with other checks). Val mAP50 0.855, mAP50-95 0.716. `web/models/detector.onnx` is final and committed; `.pt` is in scratchpad `runs/main/weights/`.
 - [x] 5. Test split (300 images), `reports/det_test.json`: mAP50 0.844, mAP50-95 0.706, precision 0.88, recall 0.82. WEAK: loose_tip AP50 0.18, spill 0.35; tip 0.80, channel 0.81, foreign_object 0.86; the rest 0.95 or more.
 - [x] 6. Held-out scissors, 80 images (`make_dataset.mjs --kinds scissors`, seed 710000), `tools/eval_unseen.py`, `reports/scissors.json`: 46 of 50 noticed at conf 0.38, only 9 boxed at IoU 0.5 (it boxes the handles), AP50 0.09. Known kinds, test split: 143 of 176 noticed, 133 boxed well (`reports/known_objects.json`).
-- [ ] 7. (running: 800 images each, 8 epochs, nice 19, scratchpad `runs_abl/{rand,fixed}`, results `abl_{rand,fixed}_test.json` and `abl_*_isaac/isaac.json`) Detector ablation, fixed versus randomised rendering. Done: both scored on `test` and Isaac frames and added to the results page. Drop and record if impractical.
+- [x] 7. Detector ablation, 800 images, 8 epochs, one seed each (`reports/ablation_detector.json`): randomised vs fixed look, own test mAP50 0.737 vs 0.654; Isaac Sim objects found 95/128 vs 64/128.
 - [x] 8. Isaac Sim frames, zero-shot, `reports/isaac.json`, `web/media/isaac/`: 109 of 128 annotated objects found (tip racks 26/27, tube racks 20/20, plates 21/21, conical tubes 10/24, caps 24/27, chutes 8/9). Images viewed: also some false boxes (loose_tip, duplicate troughs), not counted by the recall figure.
 - [x] 9. Parity with final weights passes (fixtures regenerated).
 - [x] 10. `tests/networks.test.mjs` passes, no longer skipped.
@@ -180,7 +180,7 @@ To do:
 - [x] 26. Full suite: 66 of 66 pass (2 min 9 s, `node --test --test-concurrency=3 tests/*.test.mjs`).
 - [x] 27. Hosted page (private to the user until they share it): slug `d07d631b-4396-4028-8f7c-54d1f0907423`, version `1798143588-852b`, https://claude.ai/artifact/SkDt8U7vKdD5WUL6aiqBKx, 70 files. LIMIT: `.onnx` files are served as downloads and not given to public-link visitors, so live camera checks are off for them; the page says so. Not disguised as another type on purpose. Left out: `render.html`, unused Isaac frames.
 - [x] 28. All 70 hosted checksums equal the local files. In the viewer check the twin, physics, results and video pages work; the models were refused there (415). **UNVERIFIED**: whether live camera checks run for the signed-in owner.
-- [ ] 29. Push the branch (works; push after every commit). Done: remote has the last commit. Needs: 26.
-- [ ] 30. Final report to the user: outcomes, honest limits, artifact link, GitHub fix, AGPL note. Needs: 28, 29.
+- [x] 29. Push the branch (works; push after every commit). Done: remote has the last commit. Needs: 26.
+- [x] 30. Final report given to the user. Open question to them: does the hosted page show "Vision model ready" when signed in?
 
 Outside this session (needs the lab): validation on real EVO 75 footage; measured dimensions, speeds and evaporation rates; calibrated cameras.

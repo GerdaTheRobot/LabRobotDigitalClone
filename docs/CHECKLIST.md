@@ -24,6 +24,7 @@ What was asked for, what was built, and how each part was checked. Open items ar
 - [x] Alarm thresholds set on calibration runs, then frozen
 - [x] 280 final runs over seven failure modes: every fault caught, every clean run cleared
 - [x] Compared with a fixed colour rule and an elapsed-time rule
+- [x] Varied against fixed-look training scenes compared: varied scenes helped both networks
 - [x] Tried without retraining on the supplied Isaac Sim video: 109 of 128 objects found
 - [ ] Reliable detection of loose tips and spills: weak, see the Results page
 
