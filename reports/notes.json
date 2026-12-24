@@ -8,7 +8,48 @@
   "isaac_05.jpg",
   "isaac_10.jpg"
  ],
- "videos": [],
+ "videos": [
+  {
+   "file": "nominal",
+   "title": "A clean run",
+   "text": "Three liquids are mixed, held for two simulated hours and plated. Every camera check agrees with the robot."
+  },
+  {
+   "file": "tip_loss",
+   "title": "Tip falls off, robot is stopped",
+   "text": "The tip drops during the third transfer. The robot does not notice. The camera sees no tip on the channel and stops the run."
+  },
+  {
+   "file": "tip_loss_blind",
+   "title": "The same fault, nobody steps in",
+   "text": "The camera only advises. The robot finishes and reports success, but the mix has the wrong colour and volume. The checks also miss the tip lying on the worktable, a known weak spot."
+  },
+  {
+   "file": "evaporation",
+   "title": "Ethanol evaporates during the hold",
+   "text": "A draught removes over 1 mL from the mix. The robot still believes in the old volume and later draws air. The camera flags the low level before sampling."
+  },
+  {
+   "file": "wrong_liquid",
+   "title": "Magenta loaded instead of yellow",
+   "text": "The camera flags the wrong vial before the first transfer. In this video it only advises, so you can see the wrong final colour."
+  },
+  {
+   "file": "cap_collision",
+   "title": "Tube cap left on",
+   "text": "CAP"
+  },
+  {
+   "file": "dilution",
+   "title": "Serial dilution",
+   "text": "DIL"
+  },
+  {
+   "file": "matrix",
+   "title": "Colour-mixing matrix",
+   "text": "MAT"
+  }
+ ],
  "requirements": [
   {
    "id": "R1",
