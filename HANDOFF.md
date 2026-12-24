@@ -172,7 +172,7 @@ To do:
 - [ ] 16. Smoke-test the video recorder on one short demo and look at frames. Done: layout has no overlaps, detections visible. Needs: 12.
 - [ ] 17. Render all eight demo videos to `web/media`. Done: all play, posters exist, each outcome matches its title. Needs: 16.
 - [x] 18. Produce labelled dataset sample images in `web/media/data`. Done: about 12 images, boxes checked by eye. Needs: dataset.
-- [ ] 19. Write a tool that builds `web/data/results.json` from saved reports only, matching the fields in `pages.js`. Done: no hand-typed metric. Needs: 2 to 8, 13, 14, 17, 18.
+- [ ] 19. (written: `tools/build_results.mjs`, reads `reports/*.json`; exact interval checked for 18/20; not yet run on real reports, needs `reports/notes.json` for prose and videos) Write a tool that builds `web/data/results.json` from saved reports only, matching the fields in `pages.js`. Done: no hand-typed metric. Needs: 2 to 8, 13, 14, 17, 18.
 - [ ] 20. Check Runs, Results, Data and Method pages. Done: all render, numbers equal the source reports. Needs: 19.
 - [ ] 21. Live check of the Twin page with models. Done: nominal mix finishes with all checks matching; tip loss, evaporation, wrong liquid, cap and pen are each flagged. Needs: 12.
 - [ ] 22. Test page controls: every protocol and fault preset loads, custom recipe, valid and invalid `.gwl`, both policies, camera buttons, both box overlays, restart mid-run. Done: an automated browser test passes. Needs: 21.
