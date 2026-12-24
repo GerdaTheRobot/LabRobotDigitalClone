@@ -154,7 +154,7 @@ Done:
 - [x] HANDOFF.md and CLAUDE.md
 
 To do:
-- [ ] 1. Read the uncontended YOLO speed result and fix the training budget. Done: image size, epochs and expected duration written here. Needs: nothing.
+- [x] 1. (0.10 s per image at 480x640, 0.06 with bf16 and channels_last, on an idle machine; bf16 is on in `train_detector.py`) Read the uncontended YOLO speed result and fix the training budget. Done: image size, epochs and expected duration written here. Needs: nothing.
 - [ ] 2. Train the vessel-state network on `ds`; export `web/models/state.onnx`; save its report. Done: test fill error and dE recorded; aim fill MAE below 2% and median dE below 6. Needs: dataset.
 - [ ] 3. Train the state network on 800 random versus 800 fixed scenes, same settings and test set. Done: both test results saved. Needs: 2.
 - [ ] 4. Train the detector on `ds`; export `web/models/detector.onnx` with input 1x3x480x640. Done: best val mAP50 recorded; weights kept in scratchpad. Needs: 1.
@@ -171,7 +171,7 @@ To do:
 - [ ] 15. Baseline comparison from the proposal: fixed colour rule and elapsed-time rule on the same trials. Done: scored beside the learned verifier, or recorded here as omitted. Needs: 13.
 - [ ] 16. Smoke-test the video recorder on one short demo and look at frames. Done: layout has no overlaps, detections visible. Needs: 12.
 - [ ] 17. Render all eight demo videos to `web/media`. Done: all play, posters exist, each outcome matches its title. Needs: 16.
-- [ ] 18. Produce labelled dataset sample images in `web/media/data`. Done: about 12 images, boxes checked by eye. Needs: dataset.
+- [x] 18. Produce labelled dataset sample images in `web/media/data`. Done: about 12 images, boxes checked by eye. Needs: dataset.
 - [ ] 19. Write a tool that builds `web/data/results.json` from saved reports only, matching the fields in `pages.js`. Done: no hand-typed metric. Needs: 2 to 8, 13, 14, 17, 18.
 - [ ] 20. Check Runs, Results, Data and Method pages. Done: all render, numbers equal the source reports. Needs: 19.
 - [ ] 21. Live check of the Twin page with models. Done: nominal mix finishes with all checks matching; tip loss, evaporation, wrong liquid, cap and pen are each flagged. Needs: 12.
