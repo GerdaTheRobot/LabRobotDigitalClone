@@ -83,7 +83,7 @@ Run 2026-12-24 on the committed code, 51 of 51 passing:
 ## 5. In progress or broken
 
 - **YOLO CPU speed (settled).** Idle machine, 480x640, batch 16, forward/backward only: 0.10 to 0.13 s/image float32, 0.058 to 0.074 with bf16 and channels_last. Earlier 2 s/image figures were taken while renderers used all cores.
-- **Push blocked.** `git push` fails with 403: `Claude doesn't have GitHub access to GerdaTheRobot/LabRobotDigitalClone for your organization`. Still so on 2026-12-24 after the user connected GitHub and installed the Claude App (their settings page shows it installed, Personal). `add_repo` with push access says already attached and changes nothing. `gh api` reports the user has push rights, the repo is public and it is empty (no branches). So the refusal is the App's link to this repo, not the user's rights. Cause not confirmed: either the App's repository selection leaves this repo out, or the installation is not linked to the Claude organization of this session. Fix is the user's: check the App's repository access, then reconnect GitHub. Backup: git bundle sent to the user. User said (2026-12-24) development may pause while this is sorted out.
+- **Push works (fixed 2026-12-24).** It was refused with 403 until the user checked the Claude App's repository access and reconnected GitHub. `git push -u origin claude/relaxed-mccarthy-8bardb` now succeeds; the `push negotiation failed` warning is harmless. Push after every commit.
 - **No models yet**: `web/models/` is empty, so the page logs a 404 for `detector.onnx` and says camera checks are unavailable.
 - **`web/data/results.json` does not exist**, so Runs, Results, Data and Method show an error text.
 - Never executed: `train_detector.py`, `train_state.py`, `eval_detector.py`, `test_isaac.py`, `eval_runs.mjs`, `record_demos.mjs`, `worker.js`, `client.js`, `evaluate.js`, `record.js`.
@@ -98,7 +98,7 @@ Run 2026-12-24 on the committed code, 51 of 51 passing:
 - Disposing materials before the next scene compiles forces shader recompilation (about 0.6 s per scene); `TwinView` frees old meshes one scene later.
 - Precomputing the noise table did not speed rendering up; the cost is WebGL readback at 1280x960. About 3 to 4 images/s with 4 workers.
 - Playwright `page.click` times out on the page under CPU load; call `element.click()` in `page.evaluate`.
-- GitHub `gh`/push: see section 5. Do not work around it with another repository.
+- GitHub push works (section 5). Push only to the working branch, no other repository.
 
 ## 7. Constraints and conventions from the user and session
 
@@ -182,7 +182,7 @@ To do:
 - [ ] 26. Run the full test suite. Done: all pass. Needs: 22.
 - [ ] 27. Publish `web/` as an artifact with `publish_files` (at most 256 files, 32 MiB each, 64 MiB total; title "EVO 75 digital twin", an icon word; exclude `render.html`). Check whether `.wasm`, `.mjs` and `.onnx` are served and whether the page's security policy lets WebAssembly and the worker run; **UNVERIFIED**. Done: URL obtained, slug and version recorded here. Needs: 26.
 - [ ] 28. Verify the published files as far as tools allow. Done: file list complete; any part not checkable from here is reported to the user. Needs: 27.
-- [ ] 29. Push the branch. Done: remote has the last commit. Blocked: GitHub access (section 5). If still blocked at the end, send the user the repository as a git bundle. Needs: 26.
+- [ ] 29. Push the branch (works; push after every commit). Done: remote has the last commit. Needs: 26.
 - [ ] 30. Final report to the user: outcomes, honest limits, artifact link, GitHub fix, AGPL note. Needs: 28, 29.
 
 Outside this session (needs the lab): validation on real EVO 75 footage; measured dimensions, speeds and evaporation rates; calibrated cameras.
