@@ -155,14 +155,14 @@ Done:
 
 To do:
 - [x] 1. (0.10 s per image at 480x640, 0.06 with bf16 and channels_last, on an idle machine; bf16 is on in `train_detector.py`) Read the uncontended YOLO speed result and fix the training budget. Done: image size, epochs and expected duration written here. Needs: nothing.
-- [ ] 2. Train the vessel-state network on `ds`; export `web/models/state.onnx`; save its report. Done: test fill error and dE recorded; aim fill MAE below 2% and median dE below 6. Needs: dataset.
+- [ ] 2. (running; then break errors down with `tools/eval_state.py`. Colourless liquids and hidden vessels cause a long error tail; the monitored vials are coloured and seen by the side camera) Train the vessel-state network on `ds`; export `web/models/state.onnx`; save its report. Done: test fill error and dE recorded; aim fill MAE below 2% and median dE below 6. Needs: dataset.
 - [ ] 3. Train the state network on 800 random versus 800 fixed scenes, same settings and test set. Done: both test results saved. Needs: 2.
-- [ ] 4. Train the detector on `ds`; export `web/models/detector.onnx` with input 1x3x480x640. Done: best val mAP50 recorded; weights kept in scratchpad. Needs: 1.
+- [ ] 4. (queued: scratchpad `det_chain.sh` waits for the state chain, then 16 epochs; log `logs/det.log`, weights `runs/main/weights/best.pt`. A 96-image, 1-epoch smoke run incl. ONNX export passed. The venv needed `pyyaml`.) Train the detector on `ds`; export `web/models/detector.onnx` with input 1x3x480x640. Done: best val mAP50 recorded; weights kept in scratchpad. Needs: 1.
 - [ ] 5. Evaluate the detector on `test`, per class. Done: JSON saved; weak classes (tip, loose_tip, spill, foreign_object, tube_cap) looked at. Needs: 4.
 - [ ] 6. Evaluate the detector on `unseen` (held-out scissors). Done: recall for scissors reported apart from known kinds. Needs: 4.
 - [ ] 7. Detector ablation, fixed versus randomised rendering, equal budget. Done: both scored on `test` and on Isaac frames. Needs: 1; drop and record if CPU time makes it impractical.
 - [ ] 8. Zero-shot test on the Isaac Sim frames. Done: per-class recall and annotated images saved. Needs: 4.
-- [ ] 9. Check the networks in the browser worker: load, detect, read state. Done: same detections as Python onnxruntime on 3 images within 1 px and 0.02 confidence; latency recorded. Needs: 2, 4.
+- [ ] 9. (written, not yet run: `tools/make_reference.py` then `node --test tests/networks.test.mjs`) Check the networks in the browser worker: load, detect, read state. Done: same detections as Python onnxruntime on 3 images within 1 px and 0.02 confidence; latency recorded. Needs: 2, 4.
 - [ ] 10. Add a test for step 9. Done: passes under `npm test`. Needs: 9.
 - [ ] 11. Smoke-test `eval_runs.mjs` with one trial per arm. Done: seven modes run without errors. Needs: 9.
 - [ ] 12. Calibration trials (first seed 10000). Done: thresholds chosen from these only, written to `web/models/thresholds.json`, frozen and committed. Needs: 11.
