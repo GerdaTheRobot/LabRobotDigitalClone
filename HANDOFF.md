@@ -158,7 +158,7 @@ To do:
 - [x] 4. Detector trained: YOLO11n, 16 epochs on `ds`, about 2 h 05 min on 4 cores (load shared with other checks). Val mAP50 0.855, mAP50-95 0.716. `web/models/detector.onnx` is final and committed; `.pt` is in scratchpad `runs/main/weights/`.
 - [x] 5. Test split (300 images), `reports/det_test.json`: mAP50 0.844, mAP50-95 0.706, precision 0.88, recall 0.82. WEAK: loose_tip AP50 0.18, spill 0.35; tip 0.80, channel 0.81, foreign_object 0.86; the rest 0.95 or more.
 - [x] 6. Held-out scissors, 80 images (`make_dataset.mjs --kinds scissors`, seed 710000), `tools/eval_unseen.py`, `reports/scissors.json`: 46 of 50 noticed at conf 0.38, only 9 boxed at IoU 0.5 (it boxes the handles), AP50 0.09. Known kinds, test split: 143 of 176 noticed, 133 boxed well (`reports/known_objects.json`).
-- [ ] 7. Detector ablation, fixed versus randomised rendering, equal budget. Done: both scored on `test` and on Isaac frames. Needs: 1; drop and record if CPU time makes it impractical.
+- [ ] 7. (running: 800 images each, 8 epochs, nice 19, scratchpad `runs_abl/{rand,fixed}`, results `abl_{rand,fixed}_test.json` and `abl_*_isaac/isaac.json`) Detector ablation, fixed versus randomised rendering. Done: both scored on `test` and Isaac frames and added to the results page. Drop and record if impractical.
 - [x] 8. Isaac Sim frames, zero-shot, `reports/isaac.json`, `web/media/isaac/`: 109 of 128 annotated objects found (tip racks 26/27, tube racks 20/20, plates 21/21, conical tubes 10/24, caps 24/27, chutes 8/9). Images viewed: also some false boxes (loose_tip, duplicate troughs), not counted by the recall figure.
 - [x] 9. Parity with final weights passes (fixtures regenerated).
 - [x] 10. `tests/networks.test.mjs` passes, no longer skipped.
@@ -174,11 +174,11 @@ To do:
 - [ ] 20. Check Runs, Results, Data and Method pages. Done: all render, numbers equal the source reports. Needs: 19.
 - [ ] 21. `tests/page.test.mjs` passes with the epoch-1 detector: nominal mix all match; tip loss, evaporation, wrong liquid, cap and phone flagged. REPEAT with final detector and thresholds; pen not yet covered.
 - [ ] 22. Covered by `tests/page.test.mjs` (all presets step, recipe, valid and invalid worklist, cameras, box overlays, restart); passed with the epoch-1 detector. REPEAT with final models. The test needs `web/models/detector.onnx`, not committed until step 4.
-- [ ] 23. Overflow test at 390 px and 720 px dark passes, but result pages were still empty: REPEAT after step 19. Still to do: keyboard focus, no-WebGL message, look at screenshots.
-- [ ] 24. Write `docs/CHECKLIST.md` for the user. Done: matches reality, open items marked open. Needs: 20.
+- [x] 23. Overflow, keyboard focus, no-WebGL and no-WebAssembly are covered by `tests/page.test.mjs`. Results and Method pages viewed light at 1200 px and dark at 390 px: good.
+- [x] 24. `docs/CHECKLIST.md`; the Method page shows the same file through `build_results.mjs`.
 - [x] 25. README lists the commands and settings used.
 - [ ] 26. Run the full test suite. Done: all pass. Needs: 22.
-- [ ] 27. Publish `web/` as an artifact with `publish_files` (at most 256 files, 32 MiB each, 64 MiB total; title "EVO 75 digital twin", an icon word; exclude `render.html`). Check whether `.wasm`, `.mjs` and `.onnx` are served and whether the page's security policy lets WebAssembly and the worker run; **UNVERIFIED**. Done: URL obtained, slug and version recorded here. Needs: 26.
+- [ ] 27. First private version created: slug `d07d631b-4396-4028-8f7c-54d1f0907423`, https://claude.ai/artifact/SkDt8U7vKdD5WUL6aiqBKx. In the viewer check the twin, WebGL and Rapier (WebAssembly) work. LIMIT: `.onnx` files are served as downloads: not to public-link visitors, so live camera checks are off for them; the page says so. Not disguised as another type on purpose. STILL TO DO: add videos, posters, final results.json, app.js, pages.js. Files left out: `render.html`, unused Isaac frames.
 - [ ] 28. Verify the published files as far as tools allow. Done: file list complete; any part not checkable from here is reported to the user. Needs: 27.
 - [ ] 29. Push the branch (works; push after every commit). Done: remote has the last commit. Needs: 26.
 - [ ] 30. Final report to the user: outcomes, honest limits, artifact link, GitHub fix, AGPL note. Needs: 28, 29.

@@ -24,7 +24,7 @@ async function boot() {
     renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   } catch { $('loading').textContent = 'This browser has no WebGL, so the 3D twin cannot run here. The recorded runs and results still work.'; return; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setPixelRatio(1);
-  view = new TwinView(renderer); await initPhysics(RAPIER);
+  view = new TwinView(renderer); await initPhysics(RAPIER).catch((e) => console.warn('No rigid-body physics, loose tips will not tumble:', e.message));
   camera = new THREE.PerspectiveCamera(33, 1.6, 5, 6000); controls = new OrbitControls(camera, $('gl')); controls.enableDamping = true; controls.minDistance = 180; controls.maxDistance = 2200; controls.maxPolarAngle = 1.6;
   controls.addEventListener('start', () => { if (camName !== 'orbit') useCam('orbit', true); }); controls.addEventListener('change', () => (dirty = true));
   for (const [k, l] of [['orbit', 'Free'], ...Object.entries(CAMERAS).map(([k, c]) => [k, c.label])]) { const b = el('button', '', l); b.id = 'cam-' + k; b.onclick = () => useCam(k); $('cams').append(b); }
@@ -43,7 +43,7 @@ async function loadVision() {
     const t = await fetch('models/thresholds.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})); th = t.thresholds || t;
     const v = await new Vision().load(); vision = v; if (sim) monitor = new Monitor(vision, sim.protocol, th);
     $('visionState').textContent = 'Vision model ready. It runs in this browser and only sees rendered camera images.';
-  } catch (e) { $('visionState').textContent = 'The vision model could not be loaded (' + e.message + '). The twin still runs without camera checks.'; }
+  } catch (e) { $('visionState').textContent = 'The vision model could not be loaded here (' + e.message.replace(/^\S+\//, '') + '), so live camera checks are off. Public links do not include the model files. The twin still runs, and Recorded runs shows the checks at work.'; }
 }
 function size() { const r = $('port').getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); renderer.setSize(Math.max(2, r.width * k), Math.max(2, r.height * k), false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); $('overlay').width = r.width; $('overlay').height = r.height; }
 function useCam(k, keep) {

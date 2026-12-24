@@ -28,3 +28,23 @@ test('controls: every preset loads and steps, recipe, worklist, cameras, boxes, 
 for (const [name, ctx] of [['phone', { viewport: { width: 390, height: 844 } }], ['half pane, dark', { viewport: { width: 720, height: 900 }, colorScheme: 'dark' }]]) test(`layout fits: ${name}`, async () => {
   const { page, close } = await open(ctx); try { for (const v of ['twin', 'runs', 'results', 'data', 'method']) { await page.evaluate((h) => { location.hash = h; }, v); await page.waitForTimeout(150); const [w, c] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); assert.ok(w <= c, `${v}: ${w} > ${c}`); } } finally { await close(); }
 });
+test('results pages show the saved figures, and every image and video exists', async () => {
+  const { page, url, close, errors } = await open(); try {
+    const R = await (await fetch(url + 'data/results.json')).json(), T = R.trials.total; await page.evaluate(() => { location.hash = 'results'; }); assert.match(await page.textContent('#view-results h1'), new RegExp(`^${T.tp} of ${T.tp + T.fn} `));
+    assert.equal(await page.locator('#view-results table').first().locator('tbody tr').count(), 7); assert.ok(R.videos.length >= 8);
+    for (const f of [...R.videos.flatMap((v) => [v.file + '.mp4', v.file + '.jpg']), ...R.isaac.images.map((i) => 'isaac/' + i), ...R.dataset.samples.map((i) => 'data/' + i)]) assert.ok((await fetch(url + 'media/' + f)).ok, f);
+    await page.evaluate(() => { location.hash = 'method'; }); assert.match(await page.textContent('#view-method'), /No footage of a real/); assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+test('keyboard: every control can be reached and shows focus', async () => {
+  const { page, close } = await open(); try {
+    const seen = new Set(); let plain = 0; for (let i = 0; i < 60; i++) { await page.keyboard.press('Tab'); const [id, o] = await page.evaluate(() => { const e = document.activeElement; return [e.id || e.textContent.trim().slice(0, 20), getComputedStyle(e).outlineStyle]; }); seen.add(id); plain += o === 'none' && id !== '' && !(await page.evaluate(() => document.activeElement === document.body)); }
+    for (const id of ['protocol', 'fault', 'play', 'restart', 'cam-overhead', 'showGeo', 'Results']) assert.ok(seen.has(id), `${id} not reached: ${[...seen]}`); assert.equal(plain, 0, 'controls without a focus ring');
+  } finally { await close(); }
+});
+test('without WebGL the page says so and still shows results', async () => {
+  const o = await openRenderer('index.html', {}); try { await o.page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await o.page.reload(); await o.page.waitForFunction(() => /no WebGL/.test(document.getElementById('loading').textContent), null, { timeout: 20000 }); await o.page.evaluate(() => { location.hash = 'results'; }); await o.page.waitForSelector('#view-results table'); } finally { await o.close(); }
+});
+test('without WebAssembly the twin still runs and says camera checks are off', async () => {
+  const o = await openRenderer('index.html', {}); try { await o.page.addInitScript(() => { delete window.WebAssembly; }); await o.page.route('**/worker.js', (r) => r.abort()); await o.page.reload(); await o.page.waitForFunction(() => window.twin?.sim && /could not be loaded/.test(document.getElementById('visionState').textContent), null, { timeout: 30000 }); assert.equal(await o.page.evaluate(() => { const s = twin.sim; for (let i = 0; i < 600; i++) s.step(1 / 60); return s.t > 5; }), true); } finally { await o.close(); }
+});
