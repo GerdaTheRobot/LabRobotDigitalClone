@@ -23,17 +23,17 @@ export class Monitor {
     this.used = [...used];
   }
   /** Where each expected object should appear, from the calibrated camera and the controller's own state. */
-  expected(robot, camName) {
+  expected(robot, camName, only) {
     for (const [id, m] of robot.belief.mixes) this.nominal.vessel(id).mix = cloneMix(m);
     const tip = robot.belief.tip ? { tip: robot.belief.tip, mix: robot.belief.tipMix } : null;
-    return labelScene({ world: this.nominal, pose: robot.pose, tip }, cameraFor(camName, 640, 480), { minVisible: 0.05 });
+    return labelScene({ world: this.nominal, pose: robot.pose, tip }, cameraFor(camName, 640, 480), { minVisible: 0.05, only });
   }
   record(r) { const e = { ...r, run: this.p.id }; this.records.push(e); return e; }
 
   async tipcheck(ev, robot, capture) {
     const t0 = performance.now(), want = !!robot.belief.tip, seen = []; let best = 0, chan = 0;
     const shots = []; // both cameras fire at the same instant; the arm keeps moving while the network runs
-    for (const cam of ['oblique', 'front']) { const exp = this.expected(robot, cam), T = exp.find((o) => o.cls === 'tip'), C = exp.find((o) => o.cls === 'channel'); if (T && T.visible >= 0.5 && T.inFrame >= 0.7) shots.push({ cam, T, C, img: capture(cam) }); }
+    for (const cam of ['oblique', 'front']) { const exp = this.expected(robot, cam, (o) => o.cls === 'tip' || o.cls === 'channel'), T = exp.find((o) => o.cls === 'tip'), C = exp.find((o) => o.cls === 'channel'); if (T && T.visible >= 0.5 && T.inFrame >= 0.7) shots.push({ cam, T, C, img: capture(cam) }); }
     for (const { cam, T, C, img } of shots) {
       const { dets, ms } = await this.v.detect(img, 0.1), [cx, cy] = mid(T.box), h = T.box[3] - T.box[1];
       const near = (d, k) => { const m = mid(d.box); return Math.abs(m[0] - cx) < 14 + h * 0.2 && Math.abs(m[1] - cy) < h * k; };
@@ -47,7 +47,8 @@ export class Monitor {
 
   async checkpoint(ev, robot, capture) {
     const t0 = performance.now(), views = {}, out = [], at = ev.id, base = { at, t: ev.t, clock: ev.clock };
-    for (const cam of ['overhead', 'oblique', 'side', 'front']) { const img = capture(cam), r = await this.v.detect(img, 0.1); views[cam] = { cam, img, dets: r.dets, ms: r.ms, exp: this.expected(robot, cam) }; }
+    const need = new Set([...this.used, ...(ev.checks || []).map((c) => c.vessel)]);
+    for (const cam of ['overhead', 'oblique', 'side', 'front']) { const img = capture(cam), r = await this.v.detect(img, 0.1); views[cam] = { cam, img, dets: r.dets, ms: r.ms, exp: this.expected(robot, cam, (o) => need.has(o.id)) }; }
     const add = (r) => out.push(this.record({ ...base, ...r }));
     // R5 labware present, in place, uncapped
     for (const id of this.used) {
@@ -58,7 +59,11 @@ export class Monitor {
       add({ req: 'R5', vessel: id, camera: cam, box: cand?.d.box || e.box, expected: 'at taught position', observed: !cand ? 'not found' : `${shift.toFixed(1)} mm from taught position`, score: shift ?? 99, decision: bad ? 'discrepancy' : 'match' });
       if (lab.type === 'falcon' && !(this.p.capped || []).includes(id)) {
         let s = 0, b = null, where = null;
-        for (const cn of ['overhead', 'oblique', 'front']) { const x = views[cn].exp.find((o) => o.id === id); if (!x) continue; const F = cameraFor(cn, 640, 480).project([lab.x, lab.y + VESSELS.falcon.height - 5, lab.z]); for (const d of views[cn].dets) if (d.cls === 'tube_cap') { const m = mid(d.box); if (Math.hypot(m[0] - F[0], m[1] - F[1]) < 9 && d.conf > s) { s = d.conf; b = d.box; where = cn; } } }
+        const tubes = this.nominal.labware.filter((l) => l.type === 'falcon'); // a cap belongs to the nearest tube
+        for (const cn of ['overhead', 'oblique']) {
+          const K = cameraFor(cn, 640, 480), at = tubes.map((l) => ({ id: l.id, p: K.project([l.x, l.y + VESSELS.falcon.height - 5, l.z]) }));
+          for (const d of views[cn].dets) if (d.cls === 'tube_cap') { const m = mid(d.box), n = at.map((q) => ({ id: q.id, k: Math.hypot(m[0] - q.p[0], m[1] - q.p[1]) })).sort((u, v) => u.k - v.k)[0]; if (n.id === id && n.k < 12 && d.conf > s) { s = d.conf; b = d.box; where = cn; } }
+        }
         add({ req: 'R5', vessel: id, camera: where || 'overhead', box: b || e.box, expected: 'uncapped', observed: s >= this.th.cap ? `cap on (${s.toFixed(2)})` : 'no cap seen', score: s, decision: s >= this.th.cap ? 'discrepancy' : 'match', kind: 'cap' });
       }
     }

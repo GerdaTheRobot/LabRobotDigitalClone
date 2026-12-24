@@ -136,9 +136,10 @@ export function blocks(prim, o, d, L) {
  * A sample counts as visible when it projects into the frame and no opaque primitive of another object is in
  * front of it. `visible` is the visible share of the in-frame outline samples.
  */
-export function labelScene(sim, cam, { minVisible = 0.18, minSize = 5 } = {}) {
+export function labelScene(sim, cam, { minVisible = 0.18, minSize = 5, only } = {}) {
   const { objs, occ } = sceneObjects(sim), out = [];
   for (const o of objs) {
+    if (only && !only(o)) continue;
     const blockers = occ.filter((q) => q.id !== o.id && q.id !== o.host + '_liquid');
     let hx0 = 1e9, hy0 = 1e9, hx1 = -1e9, hy1 = -1e9, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, inside = 0, vis = 0, total = 0;
     for (const prim of o.prims) for (const p of samplePrim(prim)) {

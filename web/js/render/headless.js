@@ -35,3 +35,10 @@ window.example = (seed, opt = {}) => {
   sim.physics?.free();
   return { im: b64(small, on ? rng.range(0.6, 0.95) : 0.93), txt, crops, cam: camName, ms: tm.slice(1).map((v, i) => Math.round(v - tm[i])), kinds: sim.world.foreign.map((f) => f.kind) };
 };
+import { Vision } from '../vision/client.js';
+import * as EV from '../vision/evaluate.js';
+import { Monitor, robotView } from '../vision/monitor.js';
+window.EV = EV; Object.assign(window.T, { Vision, Monitor, robotView, sensor, randomScene });
+window.trial = async (mode, seed, fault, thresholds, keep) => { window.vision ||= await new Vision().load(); const r = await EV.runTrial(EV.makeTrial(mode, seed, fault), { view, renderCam, vision, thresholds, keep }); if (keep) r.shots = r.shots.map((s) => Object.fromEntries(Object.entries(s.views).map(([k, v]) => [k, { im: v.img.toDataURL('image/jpeg', 0.85), dets: v.dets }]))); return r; };
+import { Recorder } from './record.js';
+window.record = async (opt, thresholds) => { window.vision ||= await new Vision().load(); window.rec = new Recorder({ view, renderCam, vision, thresholds }, opt); };

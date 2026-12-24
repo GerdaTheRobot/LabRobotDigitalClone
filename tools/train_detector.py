@@ -2,7 +2,7 @@
 python tools/train_detector.py --data DIR --weights yolo11n.pt --epochs 12 --name main [--limit N]"""
 import argparse, glob, os, random, shutil, yaml
 from ultralytics import YOLO
-NAMES = ['tip_rack', 'trough', 'tube_rack', 'plate', 'conical_tube', 'tube_cap', 'vial', 'liquid', 'waste_chute', 'channel', 'tip', 'loose_tip', 'spill', 'foreign_object']
+from train_detector_names import NAMES
 a = argparse.ArgumentParser(); a.add_argument('--data', required=True); a.add_argument('--val', help='dataset holding val images'); a.add_argument('--weights', default='yolo11n.pt'); a.add_argument('--epochs', type=int, default=12)
 a.add_argument('--name', default='main'); a.add_argument('--out', default='runs'); a.add_argument('--limit', type=int); a.add_argument('--fraction', type=float, default=1.0); a.add_argument('--batch', type=int, default=16); a.add_argument('--noexport', action='store_true'); a = a.parse_args()
 data, val = os.path.abspath(a.data), os.path.abspath(a.val or a.data)
