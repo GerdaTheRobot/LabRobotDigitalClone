@@ -72,7 +72,7 @@ One deterministic JavaScript core runs in the page, Node tests, dataset renderer
 
 ## 4. What works and how it was verified
 
-Run 2026-12-24 on the committed code, 51 of 51 passing:
+Latest full `npm test`: 62 of 62 pass with the final models (includes `networks` and `page`). Earlier breakdown:
 - `tests/core` + `protocols` + `faults`: 34 pass. Volume conservation to 1e-6 relative, mixing ratios, 1:2 dilution series, chute count equals tips used, every vessel reachable without contact, all nine fault types, determinism, frame-rate insensitivity.
 - `tests/labels`: 3 pass. 141 boxes, mean IoU 0.960 with the ID render, 97.9% within IoU 0.8 or 2 px.
 - `tests/vision`: 14 pass. Rule layer with a perfect "oracle" detector: no flags on 4 nominal protocols, 8 fault types caught. This does NOT test the neural networks.
@@ -84,9 +84,7 @@ Run 2026-12-24 on the committed code, 51 of 51 passing:
 
 - **YOLO CPU speed (settled).** Idle machine, 480x640, batch 16, forward/backward only: 0.10 to 0.13 s/image float32, 0.058 to 0.074 with bf16 and channels_last. Earlier 2 s/image figures were taken while renderers used all cores.
 - **Push works (fixed 2026-12-24).** It was refused with 403 until the user checked the Claude App's repository access and reconnected GitHub. `git push -u origin claude/relaxed-mccarthy-8bardb` now succeeds; the `push negotiation failed` warning is harmless. Push after every commit.
-- **No models yet**: `web/models/` is empty, so the page logs a 404 for `detector.onnx` and says camera checks are unavailable.
 - **`web/data/results.json` does not exist**, so Runs, Results, Data and Method show an error text.
-- Never executed: `train_detector.py`, `train_state.py`, `eval_detector.py`, `test_isaac.py`, `eval_runs.mjs`, `record_demos.mjs`, `worker.js`, `client.js`, `evaluate.js`, `record.js`.
 - `README.md` names `docs/CHECKLIST.md`, which does not exist yet.
 
 ## 6. Approaches that failed
@@ -141,7 +139,7 @@ Weights: `https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n
 
 ## 10. Verifier thresholds
 
-Defaults in `DEFAULT_THRESHOLDS`, `web/js/vision/monitor.js`, are guesses (**UNVERIFIED**): tip 0.25, foreign/loose/spill 0.45, cap 0.4, labware 0.2, shift 6 mm, colour dE 15. To be set on calibration trials only and stored in `web/models/thresholds.json` as `{"thresholds": {...}}`.
+Frozen values and their basis: `web/models/thresholds.json` (set on calibration trials only). `DEFAULT_THRESHOLDS` in `monitor.js` are fallbacks, overridden by that file on the page.
 
 ## 11. Remaining steps, in order
 
@@ -165,7 +163,7 @@ To do:
 - [x] 9. Parity with final weights passes (fixtures regenerated).
 - [x] 10. `tests/networks.test.mjs` passes, no longer skipped.
 - [x] 11. Smoke test of `eval_runs.mjs` (seed 90000, epoch-1 detector): all seven modes ran, 7/7 faults flagged, 5/7 clean runs cleared (2 false foreign-object alarms), about 5 s per trial with 2 workers. Not a result, only a check of the code.
-- [ ] 12. Calibration trials (first seed 10000). Done: thresholds chosen from these only, written to `web/models/thresholds.json`, frozen and committed. Needs: 11.
+- [x] 12. Calibration: 140 trials (first seed 10000), then 140 more (first seed 30000) after a fix. `web/models/thresholds.json` holds the values and their basis; FROZEN, do not change after step 13. Fix found here: contents of a tube are now read only from a view where it is at least 55% visible (Falcon1 was read through the colourless Falcon2 in the front view, 3 false alarms). An earlier attempt, rejecting boxes that fit a neighbour better, did not help and was reverted. Second round: 70/70 faults flagged, 69/70 clean runs cleared (one fill misread by 0.33 mL).
 - [ ] 13. Final trials: 20 clean and 20 fault runs for each of seven modes (first seed 20000). Done: raw JSON saved; exact 95% intervals and latency computed; no threshold changed afterwards. Needs: 12.
 - [ ] 14. Examine every miss and false alarm. Done: cause of each recorded. If a fix is needed, make it, recalibrate, and rerun 13 on new seeds. Needs: 13.
 - [ ] 15. Baseline comparison from the proposal: fixed colour rule and elapsed-time rule on the same trials. Done: scored beside the learned verifier, or recorded here as omitted. Needs: 13.

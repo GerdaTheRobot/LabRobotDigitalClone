@@ -77,7 +77,8 @@ export class Monitor {
     for (const id of vessels) {
       const type = this.nominal.vessel(id).type; if (!SINGLE.has(this.nominal.vessel(id).lab.type) || type === 'trough') continue;
       for (const cam of type === 'vial' ? ['side'] : ['oblique', 'front']) {
-        const V = views[cam], e = V.exp.find((o) => o.id === id); if (!e || e.visible < 0.4) continue;
+        // Contents are read only from a view the vessel is not hidden in: seen through a neighbouring tube, the colour is washed out.
+        const V = views[cam], e = V.exp.find((o) => o.id === id); if (!e || e.visible < 0.55) continue;
         const d = V.dets.filter((q) => q.cls === CLASS_OF[type]).map((q) => ({ q, o: iou(q.box, e.full) })).filter((q) => q.o > 0.35).sort((a, b) => b.o - a.o)[0]; if (!d) continue;
         const r = (await this.v.state(V.img, [d.q.box])).out[0]; if (!read[id] || r.sColor < read[id].sColor) read[id] = { ...r, cam, box: d.q.box };
       }

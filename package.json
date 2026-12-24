@@ -6,7 +6,7 @@
   "description": "Browser digital twin of the Tecan Freedom EVO 75 with synthetic-data generation and vision-based error detection",
   "scripts": {
     "start": "node tools/serve.mjs 8080",
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "test:core": "node --test tests/core.test.mjs tests/protocols.test.mjs tests/faults.test.mjs"
   },
   "devDependencies": {

@@ -1,0 +1,4 @@
+{
+  "source": "Set from 280 calibration trials only (seeds 10000 to 16019 and 30000 to 36019), then frozen before the final trials (seeds from 20000). Each value lies between the highest clean score and the lowest faulty score seen there: foreign object 0.32 / 0.43, cap 0.00 / 0.94, shift 6.0 / 8.6 mm, colour dE 25.8 / 49.1, tip 0.00 (lost) / 0.26 (present). Loose tip and spill have no trials of their own and sit just above the highest clean scores, 0.46 and 0.35.",
+  "thresholds": { "tip": 0.15, "foreign_object": 0.38, "loose_tip": 0.55, "spill": 0.5, "cap": 0.45, "labware": 0.2, "shiftMm": 7, "dE": 30 }
+}

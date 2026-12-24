@@ -10,6 +10,12 @@ import { Monitor, robotView } from './monitor.js';
 import { MODES } from './modes.js';
 export { MODES };
 
+/** Baseline without any network: mean pixel colour low in the vessel at its taught position, as a fixed rule would read it. */
+function plainColor(V, id) {
+  const e = V.exp.find((o) => o.id === id); if (!e) return null; const k = V.img.width / 640, [x0, y0, x1, y1] = e.box, w = x1 - x0, h = y1 - y0;
+  const X = Math.round((x0 + 0.35 * w) * k), Y = Math.round((y0 + 0.75 * h) * k), W = Math.max(1, Math.round(0.3 * w * k)), H = Math.max(1, Math.round(0.15 * h * k)), q = V.img.getContext('2d').getImageData(X, Y, W, H).data, m = [0, 0, 0];
+  for (let i = 0; i < q.length; i += 4) for (let c = 0; c < 3; c++) m[c] += q[i + c] / 255; return m.map((v) => v / (q.length / 4));
+}
 /** One randomised trial. Nominal and fault trials of a mode share the same generator. */
 export function makeTrial(mode, seed, fault) {
   const r = makeRng(seed * 104729 + 7), names = Object.keys(DYES); let p, f = [];
@@ -47,7 +53,7 @@ export async function runTrial(t, { view, renderCam, vision, thresholds, keep = 
       const res = e.type === 'checkpoint' ? await mon.checkpoint(e, robotView(sim), capture) : { decisions: [await mon.tipcheck(e, robotView(sim), capture)], ms: 0 };
       if (e.type === 'tipcheck') { const d = res.decisions[0]; d.truth = !!sim.tip === !!sim.belief.tip; lat.push(d.ms); tipMissing.push(!d.truth); delete d.views; }
       else { lat.push(res.ms); if (keep) shots.push(res); if (e.id === 'C3') { const c = e.checks[0], v = sim.world.volume('Vial5'); evapTruth = v < c.min || v > c.max; } }
-      for (const d of res.decisions) { d.truthVol = d.req === 'R2' ? sim.world.volume(d.vessel) : undefined; if (d.want) d.trueDE = deltaE(colorOf(sim.world.vessel(d.vessel).mix, 1.76), d.want); }
+      for (const d of res.decisions) { d.truthVol = d.req === 'R2' ? sim.world.volume(d.vessel) : undefined; if (d.want) { d.trueDE = deltaE(colorOf(sim.world.vessel(d.vessel).mix, 1.76), d.want); const c = d.vessel.startsWith('Vial') && plainColor(res.views.side, d.vessel); if (c) d.plainDE = deltaE(c, d.want); } }
       if (stopEarly && t.mode !== 'tip_loss' && e.id === M.by) done = true;
       if (stopEarly && t.mode === 'tip_loss' && tipMissing.at(-1)) done = true;
     }
